@@ -6,8 +6,8 @@ const STORE_KEY = 'chase-xmas-unlocked';
 const BASE = 'https://github.com/romyaboudarham/chase-xmas/releases/download/videos/';
 
 const GIFTS = [
-  { name: 'Dirty Money', file: 'dirty-money.mp4', box: 0xc1121f, ribbon: 0xffd166, tissue: 0xffe8a3 },
-  { name: 'Seraphim',    file: 'seraphim.mp4',    box: 0x1b7f4c, ribbon: 0xf1f5f9, tissue: 0xcdeeff },
+  { file: 'dirty-money.mp4', box: 0xc1121f, ribbon: 0xffd166, tissue: 0xffe8a3 },
+  { file: 'seraphim.mp4',    box: 0x1b7f4c, ribbon: 0xf1f5f9, tissue: 0xcdeeff },
 ];
 
 const $ = (id) => document.getElementById(id);
@@ -20,9 +20,6 @@ async function sha256(text) {
 
 function unlock() {
   $('gate').classList.add('hidden');
-  $('hint').classList.remove('hidden');
-  $('label0').classList.remove('hidden');
-  $('label1').classList.remove('hidden');
   startScene();
 }
 
@@ -145,7 +142,7 @@ function toast(msg) {
   toastTimer = setTimeout(() => t.classList.remove('on'), 4500);
 }
 
-function startDownload(gift) {
+function startDownload(gift, number) {
   const a = document.createElement('a');
   a.href = BASE + gift.file;
   a.download = gift.file;
@@ -153,7 +150,7 @@ function startDownload(gift) {
   document.body.appendChild(a);
   a.click();
   a.remove();
-  toast(`Downloading ${gift.name}… 🎬`);
+  toast(`Downloading present ${number}`);
 }
 
 /* ---------------- 3D scene ---------------- */
@@ -302,19 +299,8 @@ function startScene() {
       presents[1].root.position.set(visW * 0.22, 0.2, 0);
     }
     presents.forEach((p) => p.root.scale.setScalar(scale));
-    updateLabels();
   }
 
-  const v3 = new THREE.Vector3();
-  function updateLabels() {
-    presents.forEach((p) => {
-      v3.copy(p.root.position); v3.y -= 1.55 * scale; v3.z += 0.5;
-      v3.project(camera);
-      const el = $('label' + p.index);
-      el.style.left = (v3.x * 0.5 + 0.5) * innerWidth + 'px';
-      el.style.top = (-v3.y * 0.5 + 0.5) * innerHeight + 'px';
-    });
-  }
   addEventListener('resize', layout);
   addEventListener('orientationchange', () => setTimeout(layout, 150));
   layout();
@@ -327,10 +313,9 @@ function startScene() {
     const hits = ray.intersectObjects(presents.map((p) => p.hit), false);
     if (!hits.length) return;
     const p = presents[hits[0].object.userData.index];
-    $('hint').style.opacity = 0;
     if (!p.opening) { p.opening = true; p.openStart = performance.now(); }
     confetti.fire(e.clientX);
-    startDownload(p.gift);
+    startDownload(p.gift, p.index + 1);
   });
 
   /* animation */
