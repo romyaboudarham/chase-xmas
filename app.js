@@ -1,7 +1,7 @@
 import * as THREE from './vendor/three.module.js';
 
 // SHA-256 of the lower-cased password. (Client-side gate: keeps casual visitors out, not a security boundary.)
-const PASS_HASH = 'aca6fa0d297aec14c710379c25bdefcd0a633bac7ae243090afd59c63191cb6f';
+const PASS_HASH = '3d373af663e089fb2a1091dc30884df2c62015e7b11673e6a333082a2d1f5fb5';
 const STORE_KEY = 'chase-xmas-unlocked';
 const BASE = 'https://github.com/romyaboudarham/chase-xmas/releases/download/videos/';
 
